@@ -33,6 +33,17 @@ namespace RazorDemo.Services
             return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         }
 
+        public async Task<User?> GetUserByUsernameOrEmailAsync(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
+
+            var normalizedValue = value.Trim();
+            return await _context.Users.FirstOrDefaultAsync(u => u.Username == normalizedValue || u.Email == normalizedValue);
+        }
+
         public async Task<bool> CreateUserAsync(User user)
         {
             // Kiểm tra username hoặc email đã tồn tại
@@ -81,6 +92,32 @@ namespace RazorDemo.Services
             }
 
             _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword)
+        {
+            var user = await GetUserByIdAsync(userId);
+            if (user == null || user.Password != currentPassword)
+            {
+                return false;
+            }
+
+            user.Password = newPassword;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> UpdatePasswordAsync(int userId, string newPassword)
+        {
+            var user = await GetUserByIdAsync(userId);
+            if (user == null)
+            {
+                return false;
+            }
+
+            user.Password = newPassword;
             await _context.SaveChangesAsync();
             return true;
         }

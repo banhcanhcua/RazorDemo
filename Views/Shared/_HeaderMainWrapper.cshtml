@@ -45,13 +45,36 @@
                         @if (Model.IsAuthenticated)
                         {
                             <a class="btn btn-outline-primary btn-sm" asp-controller="Cart" asp-action="Index">Giỏ hàng</a>
-                            <span class="user-chip">@(Model.Username ?? "")</span>
-                            <form asp-page="/Login" asp-page-handler="Logout" method="post" class="m-0">
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">Đăng xuất</button>
-                            </form>
+                            <div class="dropdown account-menu">
+                                <button class="account-menu__toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="account-menu__avatar @(string.IsNullOrWhiteSpace(Model.AvatarUrl) ? string.Empty : "account-menu__avatar-image-shell")">
+                                        @if (string.IsNullOrWhiteSpace(Model.AvatarUrl))
+                                        {
+                                            @Model.UserInitial
+                                        }
+                                        else
+                                        {
+                                            <img src="@Model.AvatarUrl" alt="Avatar của @(Model.Username ?? "user")" class="account-menu__avatar-image" />
+                                        }
+                                    </span>
+                                    <span class="account-menu__meta">
+                                        <strong>@(Model.Username ?? "User")</strong>
+                                        <small>@(Model.Role == "admin" ? "Quản trị viên" : "")</small>
+                                    </span>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end account-menu__panel">
+                                    <a class="dropdown-item" asp-area="" asp-page="/Profile">Profile</a>
+                                    <a class="dropdown-item" asp-area="" asp-page="/ChangePassword">Đổi mật khẩu</a>
+                                    <div class="dropdown-divider"></div>
+                                    <form asp-page="/Login" asp-page-handler="Logout" method="post" class="account-menu__logout-form">
+                                        <button type="submit" class="dropdown-item">Đăng xuất</button>
+                                    </form>
+                                </div>
+                            </div>
                         }
                         else
                         {
+                            <a class="btn btn-outline-primary btn-sm" asp-area="" asp-page="/Register">Đăng ký</a>
                             <a class="btn btn-primary btn-sm" asp-area="" asp-page="/Login">Đăng nhập</a>
                         }
                     </div>

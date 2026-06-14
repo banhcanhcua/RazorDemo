@@ -17,6 +17,18 @@
       "PackagePath": "staticwebassets/images/0knrsmg1.22p.jpg"
     },
     {
+      "Id": "/home/nlv-bbcc/aspnet-labs/RazorDemo/wwwroot/images/avatars/user-2.jpg",
+      "PackagePath": "staticwebassets/images/avatars/user-2.jpg"
+    },
+    {
+      "Id": "/home/nlv-bbcc/aspnet-labs/RazorDemo/wwwroot/images/avatars/user-4.jpg",
+      "PackagePath": "staticwebassets/images/avatars/user-4.jpg"
+    },
+    {
+      "Id": "/home/nlv-bbcc/aspnet-labs/RazorDemo/wwwroot/images/avatars/user-6.jpg",
+      "PackagePath": "staticwebassets/images/avatars/user-6.jpg"
+    },
+    {
       "Id": "/home/nlv-bbcc/aspnet-labs/RazorDemo/wwwroot/images/products/01122131-31be-41b6-a689-94b25e291a45.jpg",
       "PackagePath": "staticwebassets/images/products/01122131-31be-41b6-a689-94b25e291a45.jpg"
     },

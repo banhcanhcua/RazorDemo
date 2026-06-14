@@ -23,6 +23,24 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 });
 
+document.addEventListener('DOMContentLoaded', function () {
+	document.querySelectorAll('[data-password-toggle]').forEach(function (container) {
+		const input = container.querySelector('.password-input');
+		const button = container.querySelector('[data-password-toggle-button]');
+
+		if (!input || !button || button.dataset.passwordToggleBound === 'true') return;
+
+		button.dataset.passwordToggleBound = 'true';
+		button.addEventListener('click', function () {
+			const showPassword = input.type === 'password';
+			input.type = showPassword ? 'text' : 'password';
+			button.textContent = showPassword ? 'Ẩn' : 'Hiện';
+			button.setAttribute('aria-label', showPassword ? 'Ẩn mật khẩu' : 'Hiển thị mật khẩu');
+			button.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
+		});
+	});
+});
+
 // Xóa ảnh sản phẩm bằng AJAX trên trang chi tiết sản phẩm
 document.addEventListener('DOMContentLoaded', function () {
 	const imagesPanel = document.getElementById('productImagesPanel');
@@ -140,4 +158,114 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 	attachPaginationEvents();
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+	const chatbot = document.querySelector('[data-support-chatbot]');
+	if (!chatbot) return;
+
+	const toggle = chatbot.querySelector('[data-chatbot-toggle]');
+	const closeButton = chatbot.querySelector('[data-chatbot-close]');
+	const panel = chatbot.querySelector('.support-chatbot__panel');
+	const form = chatbot.querySelector('[data-chatbot-form]');
+	const input = chatbot.querySelector('[data-chatbot-input]');
+	const messages = chatbot.querySelector('[data-chatbot-messages]');
+	const suggestions = chatbot.querySelector('[data-chatbot-suggestions]');
+	let isSending = false;
+
+	function setOpen(isOpen) {
+		panel.hidden = !isOpen;
+		toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+		chatbot.classList.toggle('support-chatbot-open', isOpen);
+		if (isOpen) {
+			input.focus();
+		}
+	}
+
+	function appendMessage(text, role, followUpUrl, followUpLabel) {
+		const article = document.createElement('article');
+		article.className = `support-chatbot__message support-chatbot__message-${role}`;
+
+		const paragraph = document.createElement('p');
+		paragraph.textContent = text;
+		article.appendChild(paragraph);
+
+		if (followUpUrl && followUpLabel) {
+			const link = document.createElement('a');
+			link.className = 'support-chatbot__link';
+			link.href = followUpUrl;
+			link.textContent = followUpLabel;
+			article.appendChild(link);
+		}
+
+		messages.appendChild(article);
+		messages.scrollTop = messages.scrollHeight;
+	}
+
+	function renderSuggestions(items) {
+		suggestions.innerHTML = '';
+		items.forEach(item => {
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'support-chatbot__chip';
+			button.dataset.chatbotPrompt = item;
+			button.textContent = item;
+			suggestions.appendChild(button);
+		});
+	}
+
+	async function sendMessage(message, options = {}) {
+		const { appendUserMessage = true } = options;
+		if (!message || isSending) return;
+
+		isSending = true;
+		input.disabled = true;
+		if (appendUserMessage) {
+			appendMessage(message, 'user');
+		}
+
+		try {
+			const response = await fetch('/api/support-chat', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ message: message })
+			});
+
+			if (!response.ok) {
+				throw new Error('Không thể kết nối chatbot lúc này.');
+			}
+
+			const reply = await response.json();
+			appendMessage(reply.message, 'bot', reply.followUpUrl, reply.followUpLabel);
+			renderSuggestions(Array.isArray(reply.suggestions) ? reply.suggestions : []);
+		} catch (error) {
+			appendMessage(error.message || 'Đã có lỗi xảy ra khi gửi câu hỏi.', 'bot');
+		} finally {
+			isSending = false;
+			input.disabled = false;
+			input.value = '';
+			input.focus();
+		}
+	}
+
+	toggle.addEventListener('click', function () {
+		setOpen(panel.hidden);
+	});
+
+	closeButton.addEventListener('click', function () {
+		setOpen(false);
+	});
+
+	form.addEventListener('submit', function (event) {
+		event.preventDefault();
+		const message = input.value.trim();
+		if (!message) return;
+		sendMessage(message);
+	});
+
+	suggestions.addEventListener('click', function (event) {
+		const target = event.target.closest('[data-chatbot-prompt]');
+		if (!target) return;
+		sendMessage(target.dataset.chatbotPrompt, { appendUserMessage: true });
+	});
 });
