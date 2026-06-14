@@ -8,10 +8,12 @@ namespace RazorDemo.Pages;
 public class LoginModel : PageModel
 {
     private readonly UserService _userService;
+    private readonly EmailSenderService _emailSenderService;
 
-    public LoginModel(UserService userService)
+    public LoginModel(UserService userService, EmailSenderService emailSenderService)
     {
         _userService = userService;
+        _emailSenderService = emailSenderService;
     }
 
     [BindProperty]
@@ -20,12 +22,16 @@ public class LoginModel : PageModel
     [BindProperty]
     public string LoginPassword { get; set; } = string.Empty;
 
+    public bool IsForgotPasswordAvailable { get; private set; }
+
     public void OnGet()
     {
+        LoadFeatureState();
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
+        LoadFeatureState();
         if (string.IsNullOrWhiteSpace(LoginEmail) || string.IsNullOrWhiteSpace(LoginPassword))
         {
             ModelState.AddModelError(string.Empty, "Vui lòng nhập đầy đủ email và mật khẩu.");
@@ -57,5 +63,10 @@ public class LoginModel : PageModel
     {
         HttpContext.Session.Clear();
         return RedirectToPage("/Login");
+    }
+
+    private void LoadFeatureState()
+    {
+        IsForgotPasswordAvailable = _emailSenderService.CanSendEmails;
     }
 }

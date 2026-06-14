@@ -1,15 +1,20 @@
 ﻿@using RazorDemo.Models
+@inject RazorDemo.Services.UserAvatarStorageService UserAvatarStorageService
 @{
     var currentPage = ViewContext?.RouteData.Values["page"]?.ToString();
-    var isLoginPage = string.Equals(currentPage, "/Login", StringComparison.OrdinalIgnoreCase);
+    var isAuthPage = string.Equals(currentPage, "/Login", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(currentPage, "/Register", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(currentPage, "/ForgotPassword", StringComparison.OrdinalIgnoreCase);
     var isAuthenticated = Context.Session.GetString("UserId") != null;
+    int.TryParse(Context.Session.GetString("UserId"), out var currentUserId);
     var username = Context.Session.GetString("Username");
     var role = Context.Session.GetString("Role");
     var headerModel = new HeaderMainWrapperViewModel
     {
         IsAuthenticated = isAuthenticated,
         Username = username,
-        Role = role
+        Role = role,
+        AvatarUrl = currentUserId > 0 ? UserAvatarStorageService.GetAvatarUrl(currentUserId) : null
     };
 }
 <!DOCTYPE html>
@@ -22,9 +27,9 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/RazorDemo.styles.css" asp-append-version="true" />
 </head>
-<body class="@(isLoginPage ? "login-page-body" : string.Empty)">
+<body class="@(isAuthPage ? "login-page-body" : string.Empty)">
     <div class="app-shell">
-        @if (!isLoginPage)
+        @if (!isAuthPage)
         {
             @await Html.PartialAsync("_HeaderMainWrapper", headerModel)
         }
@@ -35,7 +40,7 @@
             </div>
         </main>
 
-        @if (!isLoginPage)
+        @if (!isAuthPage)
         {
             <footer class="site-footer">
                 <div class="container">
@@ -48,6 +53,40 @@
                     </div>
                 </div>
             </footer>
+
+            <div class="support-chatbot" data-support-chatbot>
+                <button type="button" class="support-chatbot__toggle" data-chatbot-toggle aria-expanded="false" aria-controls="supportChatbotPanel">
+                    <span class="support-chatbot__toggle-badge">RD</span>
+                    <span>Tư vấn nhanh</span>
+                </button>
+
+                <section id="supportChatbotPanel" class="support-chatbot__panel" hidden>
+                    <div class="support-chatbot__header">
+                        <div>
+                            <strong>Chatbot tư vấn</strong>
+                            <p>RazorDemo hỗ trợ bạn mọi lúc, mọi nơi.</p>
+                        </div>
+                        <button type="button" class="support-chatbot__close" data-chatbot-close aria-label="Đóng chatbot">×</button>
+                    </div>
+
+                    <div class="support-chatbot__messages" data-chatbot-messages>
+                        <article class="support-chatbot__message support-chatbot__message-bot">
+                            <p>Xin chào. Mình có thể gợi ý sản phẩm, báo giá nhanh, kiểm tra tồn kho và hướng dẫn các thao tác cơ bản trên web.</p>
+                        </article>
+                    </div>
+
+                    <div class="support-chatbot__suggestions" data-chatbot-suggestions>
+                        <button type="button" class="support-chatbot__chip" data-chatbot-prompt="Gợi ý điện thoại">Gợi ý điện thoại</button>
+                        <button type="button" class="support-chatbot__chip" data-chatbot-prompt="Giá rẻ nhất">Giá rẻ nhất</button>
+                        <button type="button" class="support-chatbot__chip" data-chatbot-prompt="Cách đăng ký">Cách đăng ký</button>
+                    </div>
+
+                    <form class="support-chatbot__form" data-chatbot-form>
+                        <input type="text" class="form-control support-chatbot__input" data-chatbot-input maxlength="300" placeholder="Nhập câu hỏi của bạn..." autocomplete="off" />
+                        <button type="submit" class="btn btn-primary support-chatbot__submit">Gửi</button>
+                    </form>
+                </section>
+            </div>
         }
     </div>
 

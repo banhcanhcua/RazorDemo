@@ -13,7 +13,6 @@
     <div class="auth-card">
         <span class="eyebrow">Chào mừng trở lại</span>
         <h1>Đăng nhập</h1>
-        <p class="mb-4 auth-description">Đăng nhập để quản lý sản phẩm, người dùng và tiếp tục mua sắm thuận tiện hơn.</p>
 
         <form method="post">
             <div asp-validation-summary="All" class="text-danger auth-validation"></div>
@@ -23,12 +22,29 @@
             </div>
             <div class="auth-field">
                 <label class="form-label auth-label">Password</label>
-                <input asp-for="LoginPassword" class="form-control auth-input" type="password" />
+                <div class="password-input-group" data-password-toggle>
+                    <input asp-for="LoginPassword" class="form-control auth-input password-input" type="password" />
+                    <button type="button" class="password-toggle-button" data-password-toggle-button aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                        Hiện
+                    </button>
+                </div>
             </div>
             <div class="auth-actions">
                 <button type="submit" class="btn btn-primary auth-submit-button">Đăng nhập</button>
             </div>
         </form>
+
+        <div class="auth-meta-links">
+            @if (Model.IsForgotPasswordAvailable)
+            {
+                <a asp-page="/ForgotPassword">Quên mật khẩu?</a>
+            }
+        </div>
+
+        <p class="mt-4 mb-0 text-center">
+            Chưa có tài khoản?
+            <a asp-page="/Register">Đăng ký ngay</a>
+        </p>
     </div>
 </div>
 

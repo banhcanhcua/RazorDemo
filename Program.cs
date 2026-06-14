@@ -11,10 +11,16 @@ builder.Services.AddRazorPages();
 builder.Services.AddSession(); // Add session support
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Data Source=qlbh.db"));
+builder.Services.Configure<AiChatOptions>(builder.Configuration.GetSection(AiChatOptions.SectionName));
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<ProductImageStorageService>();
+builder.Services.AddScoped<UserAvatarStorageService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<EmailSenderService>();
 builder.Services.AddScoped<CartService>();
+builder.Services.AddScoped<SupportChatService>();
+builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
@@ -48,6 +54,7 @@ app.MapControllerRoute(
     name: "cart",
     pattern: "Cart/{action=Index}/{id?}",
     defaults: new { controller = "Cart" });
+app.MapControllers();
 app.MapRazorPages();
 
 app.Run();

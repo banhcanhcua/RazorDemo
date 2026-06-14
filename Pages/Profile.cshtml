@@ -1,0 +1,66 @@
+@page
+@model RazorDemo.Pages.ProfileModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<section class="profile-shell">
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div id="pageStatusPopup" data-message="@Model.StatusMessage" data-status="@(Model.IsSuccess ? "success" : "error")" hidden></div>
+    }
+
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">Tài khoản</span>
+            <h1>Profile</h1>
+            <p>Quản lý thông tin đăng nhập và truy cập nhanh các thao tác tài khoản.</p>
+        </div>
+    </div>
+
+    <div class="profile-grid">
+        <article class="detail-panel profile-card">
+            <div class="profile-card__hero">
+                <div class="profile-card__avatar-shell">
+                    @if (string.IsNullOrWhiteSpace(Model.AvatarUrl))
+                    {
+                        <div class="profile-card__avatar">@Model.Initial</div>
+                    }
+                    else
+                    {
+                        <img src="@Model.AvatarUrl" alt="Avatar của @Model.CurrentUser.Username" class="profile-card__avatar-image" />
+                    }
+                </div>
+                <div>
+                    <h2>@Model.CurrentUser.Username</h2>
+                    <p>@Model.CurrentUser.Email</p>
+                </div>
+            </div>
+            <dl class="detail-list mt-4 mb-0">
+                <dt>Vai trò</dt>
+                <dd>@(Model.CurrentUser.Role == "admin" ? "Quản trị viên" : "Khách hàng")</dd>
+            </dl>
+        </article>
+
+        <article class="content-panel profile-actions-card">
+            <h2 class="section-title">Ảnh đại diện và bảo mật</h2>
+            <p class="section-subtitle">Cập nhật avatar để cá nhân hóa tài khoản, đồng thời quản lý mật khẩu của bạn.</p>
+            <form method="post" enctype="multipart/form-data" asp-page-handler="UploadAvatar" class="profile-avatar-form mt-4">
+                <label for="avatarFile" class="form-label auth-label">Tải ảnh đại diện</label>
+                <input id="avatarFile" asp-for="AvatarFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control auth-input" />
+                <div class="form-text mt-2">Hỗ trợ JPG, PNG hoặc WEBP. Ảnh sẽ được cắt vuông để hiển thị đẹp hơn.</div>
+                <div class="action-row mt-3">
+                    <button type="submit" class="btn btn-outline-primary">Lưu avatar</button>
+                </div>
+            </form>
+            <div class="summary-card mt-4">
+                <strong>Gợi ý</strong>
+                <span>Dùng mật khẩu dài từ 6 ký tự trở lên và không chia sẻ với người khác.</span>
+            </div>
+            <div class="action-row mt-4">
+                <a class="btn btn-primary" asp-page="/ChangePassword">Đổi mật khẩu</a>
+                <a class="btn btn-outline-secondary" asp-page="/Index">Về trang chủ</a>
+            </div>
+        </article>
+    </div>
+</section>

@@ -1,0 +1,63 @@
+@page
+@model RazorDemo.Pages.RegisterModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="auth-shell">
+    <a class="auth-brand" asp-area="" asp-page="/Index">
+        <span class="brand-badge auth-brand-badge">RD</span>
+        <span class="auth-brand-name">RazorDemo</span>
+    </a>
+
+    <div class="auth-card">
+        <span class="eyebrow">Tạo tài khoản mới</span>
+        <h1>Đăng ký</h1>
+
+        <form method="post">
+            <div asp-validation-summary="All" class="text-danger auth-validation"></div>
+            <div class="auth-field">
+                <label asp-for="Input.Username" class="form-label auth-label"></label>
+                <input asp-for="Input.Username" class="form-control auth-input" />
+                <span asp-validation-for="Input.Username" class="text-danger"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="Input.Email" class="form-label auth-label"></label>
+                <input asp-for="Input.Email" class="form-control auth-input" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="Input.Password" class="form-label auth-label"></label>
+                <div class="password-input-group" data-password-toggle>
+                    <input asp-for="Input.Password" class="form-control auth-input password-input" type="password" />
+                    <button type="button" class="password-toggle-button" data-password-toggle-button aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                        Hiện
+                    </button>
+                </div>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="auth-field">
+                <label asp-for="Input.ConfirmPassword" class="form-label auth-label"></label>
+                <div class="password-input-group" data-password-toggle>
+                    <input asp-for="Input.ConfirmPassword" class="form-control auth-input password-input" type="password" />
+                    <button type="button" class="password-toggle-button" data-password-toggle-button aria-label="Hiển thị mật khẩu" aria-pressed="false">
+                        Hiện
+                    </button>
+                </div>
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+            <div class="auth-actions">
+                <button type="submit" class="btn btn-primary auth-submit-button">Tạo tài khoản</button>
+            </div>
+        </form>
+
+        <p class="mt-4 mb-0 text-center">
+            Đã có tài khoản?
+            <a asp-page="/Login">Đăng nhập ngay</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
